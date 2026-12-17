@@ -2,17 +2,29 @@
 
 MJRefresh 的 RxSwift 事件与双向状态绑定。支持 iOS 16 及以上，Swift Package 使用 Swift 工具链 6.2 及以上。
 
-## 本地集成
+## 集成
 
 依赖 MJRefresh、RxSwift、RxCocoa。若应用直接 import 这些模块，也要将对应产品链接到应用 target。
 
-**Swift Package Manager** · 在 Xcode 中选择 File → Add Package Dependencies → Add Local，选择包含 Package.swift 的 MKRxMJRefresh 目录，勾选同名产品并添加到应用 target。
+### Swift Package Manager
 
-**CocoaPods** · 在应用 target 内加入以下声明，按实际目录调整相对路径。执行 `pod install` 后打开 .xcworkspace。两种接入方式任选一种。
+在 Xcode 的 Add Package Dependencies 中输入 `https://github.com/Fushanshui-j/MKRxMJRefresh.git`，选择分支 `master`，将 `MKRxMJRefresh` 添加到 App Target。手写 Package.swift 时，分别加入以下两项。
+
+```swift
+// Package.dependencies
+.package(url: "https://github.com/Fushanshui-j/MKRxMJRefresh.git", branch: "master")
+
+// target.dependencies
+.product(name: "MKRxMJRefresh", package: "MKRxMJRefresh")
+```
+
+### CocoaPods
 
 ```ruby
-pod 'MKRxMJRefresh', :path => '../MKRxMJRefresh'
+pod 'MKRxMJRefresh', :git => 'https://github.com/Fushanshui-j/MKRxMJRefresh.git', :branch => 'master'
 ```
+
+执行 `pod install` 后打开工作区。两种方式任选其一。
 
 ### Xcode 27.2 提示第三方 Pod 的部署版本过低
 
