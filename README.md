@@ -2,6 +2,33 @@
 
 MJRefresh 的 RxSwift 事件与双向状态绑定。支持 iOS 16 及以上，Swift Package 使用 Swift 工具链 6.2 及以上。
 
+## 运行完整示例
+
+```bash
+git clone https://github.com/Fushanshui-j/MKRxMJRefresh.git
+open MKRxMJRefresh/Example/MKRxMJRefreshExample.xcodeproj
+```
+
+用支持 Swift 6.2 的 Xcode 打开[示例工程](Example/MKRxMJRefreshExample.xcodeproj)，选择 **MKRxMJRefreshExample** 和 iOS 16 或更高版本的 iPhone 模拟器，按 **⌘R**。工程直接引用仓库内的组件源码。首次解析第三方依赖时需要联网，真机运行还需选择签名团队。
+
+[查看完整示例源码](Example/Example.swift) · 集成到已有 App 时，只需参考页面和调用逻辑，保留自己项目的 App 入口。
+
+<img src="Docs/Example.jpg" width="280" alt="MKRxMJRefresh 示例在 iPhone 模拟器中的运行效果">
+
+### 操作步骤与预期结果
+
+打开阅读清单，在控制台观察 header 状态。示例用 0.6 秒的本地延迟模拟请求，可以直接比较触发事件和刷新状态。
+
+| 顺序 | 列表结果 | 控件处理 |
+| --- | --- | --- |
+| 首次进入 | 30 条 | 只安装控件和订阅 |
+| 下拉或点「刷新」 | 重置到 30 条 | 恢复 footer，再结束 header |
+| 第一次上拉 | 45 条 | 追加 15 条，结束 footer |
+| 第二次上拉 | 60 条 | 提示「已经读到最后一页」 |
+| 再次下拉 | 30 条 | 清除无更多数据，允许重新加载 |
+
+`loading` 保护同一时刻只处理一个请求。按下刷新按钮和手势触发走同一个订阅，因此按钮回调里只调用 beginRefreshing。替换网络层时要在失败路径也结束对应控件，保留上一次成功的页码。
+
 ## 集成
 
 依赖 MJRefresh、RxSwift、RxCocoa。若应用直接 import 这些模块，也要将对应产品链接到应用 target。
@@ -46,15 +73,6 @@ end
 
 此配置跳过继承的版本和版本不低于 16 的 target。使用 Swift Package Manager 时无需这一步。
 
-## 运行示例
-
-将 [Example/MKExample.swift](Example/MKExample.swift) 加入已有 UIKit 示例应用的 target。在 SceneDelegate 已创建 window 后、调用 makeKeyAndVisible() 前设置根控制器。
-
-```swift
-window?.rootViewController = MKRxMJRefreshExample()
-```
-
-先下拉刷新并查看控制台。滚到底部上拉两次，行数从 30 增至 45、60，最后显示没有更多数据。再次下拉应恢复 30 行并允许继续上拉。
 
 ## 区分事件与状态
 
@@ -95,7 +113,7 @@ exhausted.bind(to: footer.rx.noMoreData).disposed(by: bag)
 
 ## 一次请求只触发一次
 
-在 [完整示例](Example/MKExample.swift) 中，`header.rx.state` 只打印日志，`header.rx.refreshing` 才调用加载方法。若已经在 `refreshingBlock` 中请求数据，就不要再订阅 `refreshing` 发起同一请求。程序调用 `beginRefreshing()` 也会进入这条事件链。
+在 [完整示例](Example/Example.swift) 中，`header.rx.state` 只打印日志，`header.rx.refreshing` 才调用加载方法。若已经在 `refreshingBlock` 中请求数据，就不要再订阅 `refreshing` 发起同一请求。程序调用 `beginRefreshing()` 也会进入这条事件链。
 
 ### 将请求结果写回控件
 
